@@ -149,26 +149,63 @@ function stopLight(){
     lstat('')
 }
 
+// Banyak HP Android punya beberapa kamera belakang dan hanya satu yang
+// terhubung ke senter, jadi kamera dicoba satu per satu.
+async function findTorch(id){
+    const md=navigator.mediaDevices,
+          video=document.createElement('video');
+    video.muted=true;
+    video.playsInline=true;
+    
+    const test=async constraint=>{
+        const stream=await md.getUserMedia({video:constraint}),
+              track=stream.getVideoTracks()[0];
+        video.srcObject=stream;
+        video.play().catch(()=>{});
+        
+        for(let i=0;i<10&&id===lightRun;i++){     // tunggu sampai 2 detik
+            await sleep(200);
+            if(track.getCapabilities?.().torch)return track
+        }
+        track.stop();
+        return null
+    };
+    
+    let track=await test({facingMode:{ideal:'environment'}});
+    if(track)return track;
+    
+    const cams=(await md.enumerateDevices()).filter(d=>d.kind==='videoinput');
+    for(const d of cams){
+        if(id!==lightRun)break;
+        try{track=await test({deviceId:{exact:d.deviceId}})}
+        catch(e){continue}              // kamera ini tidak bisa dibuka
+        if(track)return track
+    }
+    return null
+}
+
 async function playLight(){
     const id=lightRun,
           code=toMorse($('#mt').value);
     
     if(!/[.-]/.test(code))return lstat('Isi kalimat dulu.');
+    if(!navigator.mediaDevices?.getUserMedia)
+        return lstat('Browser ini tidak bisa mengakses kamera. Buka di Chrome lewat alamat https.');
     
     lstat('Menyiapkan senter…');
     
     let track;
     try{
-        const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-        track=stream.getVideoTracks()[0];
-        await sleep(500);       // sebagian HP perlu jeda sebelum senter terbaca
-        if(!track.getCapabilities?.().torch)throw new Error('tanpa senter')
+        track=await findTorch(id)
     }
     catch(e){
-        track?.stop();
         if(id===lightRun)lstat(e.name==='NotAllowedError'
-            ?'Izin kamera ditolak. Izinkan kamera agar senter bisa dipakai.'
-            :'Senter tidak bisa diakses di perangkat atau browser ini.');
+            ?'Izin kamera ditolak. Izinkan kamera di pengaturan situs, lalu muat ulang.'
+            :'Kamera gagal dibuka ('+e.name+'). Tutup aplikasi kamera/senter, lalu coba lagi.');
+        return
+    }
+    if(!track){
+        if(id===lightRun)lstat('Senter tidak ditemukan di browser ini. Coba buka di Chrome.');
         return
     }
     if(id!==lightRun)return track.stop();
