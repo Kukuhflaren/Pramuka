@@ -244,7 +244,8 @@ $('#snd').onchange=()=>{
     stopMorse();
     const light=$('#snd').value==='light';
     $('#soundSet').style.display=light?'none':'block';
-    $('#lightSet').style.display=light?'block':'none'
+    $('#lightSet').style.display=light?'block':'none';
+    lstat(light?'Mode cahaya siap (versi 4): tanpa suara, hanya senter.':'')
 };
 $('#snd').onchange();
 
