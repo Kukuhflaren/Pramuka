@@ -104,15 +104,17 @@
 
 
                 <div id="sMorse">
-                    <label>Bunyi</label>
+                    <label>Bunyi / sinyal</label>
                     
                     <select id="snd">
                         <option value="sine">Standar</option>
                         <option value="triangle">Peluit</option>
                         <option value="square">Mesin</option>
                         <option value="sawtooth">Vintage</option>
+                        <option value="light">Cahaya (senter HP)</option>
                     </select>
 
+                    <div id="soundSet">
                     <label>Frekuensi: <span id="frv">800</span> Hz</label>
                 
                     <input type="range" id="fr" min="400" max="3000" value="800" oninput="frv.textContent=this.value">
@@ -120,6 +122,13 @@
                     <label>Kecepatan: <span id="wpv">15</span> WPM</label>
                 
                     <input type="range" id="wpm" min="1" max="100" value="15" oninput="wpv.textContent=this.value">
+                    </div>
+
+                    <div id="lightSet" style="display:none">
+                    <label>Kecepatan kedipan: <span id="lwv">5</span> WPM</label>
+                
+                    <input type="range" id="lwpm" min="1" max="20" value="5" oninput="lwv.textContent=this.value">
+                    </div>
 
                     <label>Kalimat</label>
                     <textarea id="mt" rows="3" oninput="mp.textContent=toMorse(this.value)">SIAGA</textarea>
@@ -127,6 +136,7 @@
 
                     <button class="b" onclick="playMorse()">▶ Putar</button>
                     <button class="b g" onclick="stopMorse()">■ Stop</button>
+                    <div id="lstat" aria-live="polite"></div>
             
                 </div>
         
