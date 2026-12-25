@@ -28,6 +28,7 @@ const rnd=a=>{
 
 // tombol kembali
 function show(id){
+        stopMorse();
         document.querySelectorAll('.screen').forEach(e=>
             e.classList.toggle('on',e.id===id));
             scrollTo(0,0)
@@ -100,6 +101,8 @@ function playMorse(){
     
     stopMorse();
     
+    if($('#snd').value==='light')return playLight();
+    
     ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
         
     const u=1.2/$('#wpm').value,f=+$('#fr').value,w=$('#snd').value;
@@ -129,8 +132,87 @@ function playMorse(){
 
 function stopMorse(){
     nodes.forEach(o=>{try{o.stop()}catch(e){}});
-    nodes=[]
+    nodes=[];
+    stopLight()
 }
+
+// ===== Morse cahaya (senter HP) =====
+let lightRun=0,cam=null;
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),
+      lstat=m=>$('#lstat').textContent=m;
+
+function stopLight(){
+    lightRun++;                 // membatalkan putaran yang sedang berjalan
+    cam?.stop();                // melepas kamera sekaligus mematikan senter
+    cam=null;
+    lstat('')
+}
+
+async function playLight(){
+    const id=lightRun,
+          code=toMorse($('#mt').value);
+    
+    if(!/[.-]/.test(code))return lstat('Isi kalimat dulu.');
+    
+    lstat('Menyiapkan senter…');
+    
+    let track;
+    try{
+        const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+        track=stream.getVideoTracks()[0];
+        await sleep(500);       // sebagian HP perlu jeda sebelum senter terbaca
+        if(!track.getCapabilities?.().torch)throw new Error('tanpa senter')
+    }
+    catch(e){
+        track?.stop();
+        if(id===lightRun)lstat(e.name==='NotAllowedError'
+            ?'Izin kamera ditolak. Izinkan kamera agar senter bisa dipakai.'
+            :'Senter tidak bisa diakses di perangkat atau browser ini.');
+        return
+    }
+    if(id!==lightRun)return track.stop();
+    cam=track;
+    lstat('Mengirim sinyal cahaya…');
+    
+    const u=1200/$('#lwpm').value,
+          torch=on=>track.applyConstraints({advanced:[{torch:on}]});
+    
+    try{
+        for(const ch of code){
+            if(ch==='.'||ch==='-'){
+                await torch(true);
+                await sleep((ch==='.'?1:3)*u);
+                if(id!==lightRun)return;
+                await torch(false);
+                await sleep(u)
+            }
+            else await sleep((ch===' '?2:4)*u);
+            
+            if(id!==lightRun)return
+        }
+        stopLight();
+        lstat('Selesai.')
+    }
+    catch(e){
+        if(id===lightRun){
+            stopLight();
+            lstat('Senter terputus. Coba putar lagi.')
+        }
+    }
+}
+
+// tampilkan pengaturan sesuai jenis sinyal
+$('#snd').onchange=()=>{
+    stopMorse();
+    const light=$('#snd').value==='light';
+    $('#soundSet').style.display=light?'none':'block';
+    $('#lightSet').style.display=light?'block':'none'
+};
+$('#snd').onchange();
+
+// matikan senter saat aplikasi ditinggalkan
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMorse()});
 
 // ===== Sandi =====
 $('#jns').innerHTML=JN.map(
