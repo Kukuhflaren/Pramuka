@@ -377,6 +377,25 @@ function finishSandi(){
         )
 }
 
+// ===== Kata acak =====
+const acakKata=x=>kataAcak($('#bhs'+x).value,$('#jk'+x).value,+$('#jml'+x).value);
+
+function acakMorse(){
+    stopMorse();
+    $('#mt').value=acakKata('M');
+    $('#mp').textContent=toMorse($('#mt').value)
+}
+
+function acakSandi(semua){
+    if(semua){
+        const kosong=S.filter(o=>!o.k.trim());
+        if(!kosong.length)return toast('Semua soal sudah terisi');
+        kosong.forEach(o=>o.k=acakKata('S'))
+    }
+    else it().k=acakKata('S');
+    draw()
+}
+
 // ===== Random =====
 function pick(k,n){
     const all=BK[k].map(s=>s.split('|')),
