@@ -386,13 +386,28 @@ function acakMorse(){
     $('#mp').textContent=toMorse($('#mt').value)
 }
 
+// Jenis sandi yang tidak butuh kunci ketikan (tanpa kunci atau hanya pilihan)
+const sandiAcak=()=>JN.map(x=>x[0]).filter(x=>(KF[x]||[]).every(f=>f[2]==='s'));
+let kantong=[];
+
+// Mengisi satu soal; semua jenis sandi terpakai dulu sebelum ada yang terulang
+function isiAcak(o){
+    if(!kantong.length)kantong=rnd(sandiAcak());
+    if(kantong.length>1&&kantong[kantong.length-1]===o.j)kantong.unshift(kantong.pop());
+    
+    o.j=kantong.pop()||o.j;
+    o.k=acakKata('S');
+    o.key={};
+    (KF[o.j]||[]).forEach(([id,,ty,op])=>{if(ty==='s')o.key[id]=String(rnd(op)[0])})
+}
+
 function acakSandi(semua){
     if(semua){
         const kosong=S.filter(o=>!o.k.trim());
         if(!kosong.length)return toast('Semua soal sudah terisi');
-        kosong.forEach(o=>o.k=acakKata('S'))
+        kosong.forEach(isiAcak)
     }
-    else it().k=acakKata('S');
+    else isiAcak(it());
     draw()
 }
 
