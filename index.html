@@ -82,6 +82,18 @@
                         <div class="box">
                             <b id="cnt"></b>
 
+                            <div class="box">
+                        <b>🎲 Kata acak</b>
+                        <label>Bahasa</label>
+                        <select id="bhsS"><option value="mix">Campuran</option><option value="id">Indonesia</option><option value="en">Inggris</option></select>
+                        <label>Jenis kata</label>
+                        <select id="jkS"><option value="mix">Campuran</option><option value="baku">Baku</option><option value="ilmiah">Ilmiah</option><option value="umum">Umum &amp; Pramuka</option></select>
+                        <label>Banyak kata</label>
+                        <select id="jmlS"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+                        <button class="b" onclick="acakSandi(false)">🎲 Acak Soal Ini</button>
+                        <button class="b g" onclick="acakSandi(true)">🎲 Isi Semua yang Kosong</button>
+                    </div>
+
                             <label>Kalimat</label>
                             <textarea id="kal" rows="2"></textarea>
                         
@@ -128,6 +140,17 @@
                     <label>Kecepatan kedipan: <span id="lwv">5</span> WPM</label>
                 
                     <input type="range" id="lwpm" min="1" max="20" value="5" oninput="lwv.textContent=this.value">
+                    </div>
+
+                    <div class="box">
+                        <b>🎲 Kata acak</b>
+                        <label>Bahasa</label>
+                        <select id="bhsM"><option value="mix">Campuran</option><option value="id">Indonesia</option><option value="en">Inggris</option></select>
+                        <label>Jenis kata</label>
+                        <select id="jkM"><option value="mix">Campuran</option><option value="baku">Baku</option><option value="ilmiah">Ilmiah</option><option value="umum">Umum &amp; Pramuka</option></select>
+                        <label>Banyak kata</label>
+                        <select id="jmlM"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+                        <button class="b" onclick="acakMorse()">🎲 Acak Kata</button>
                     </div>
 
                     <label>Kalimat</label>
@@ -188,8 +211,9 @@
         <script src="data/bank-pppk.js"></script>
         <script src="data/bank-topo.js"></script>
         <script src="data/bank-peta.js"></script>
+        <script src="data/bank-kata.js"></script>
         <script src="js/sandi.js"></script>
-        <script src="js/app.js?v=4"></script>
+        <script src="js/app.js?v=5"></script>
 
     </body>
 </html>
