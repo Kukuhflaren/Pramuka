@@ -16,7 +16,23 @@ const kv=()=>$('#kv'),
 const cocok=(isi,benar)=>[benar,benar.replace(/\(.*?\)/g,''),...benar.split(/[\/()]/)]
     .some(b=>bersih(b)&&bersih(b)===bersih(isi));
 
+// ===== Anti salin-tempel selama soal dikerjakan =====
+document.head.insertAdjacentHTML('beforeend',`<style>
+    #kv.kunci,#kv.kunci *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+    #kv.kunci input:not([type=radio]){user-select:text;-webkit-user-select:text}
+</style>`);
+const kunciSalin=on=>$('#kv').classList.toggle('kunci',on);
+
+['copy','cut','paste','contextmenu','dragstart','drop','beforeinput'].forEach(jenis=>
+    document.addEventListener(jenis,e=>{
+        if(!$('#kv.kunci')||!$('#kuis.on'))return;
+        // beforeinput hanya diblokir bila berupa tempel atau seret, ketikan biasa tetap jalan
+        if(jenis==='beforeinput'&&!/Paste|Drop|Yank/.test(e.inputType))return;
+        e.preventDefault()
+    },true));
+
 function stopKuis(){
+    kunciSalin(false);
     kuisRun++;
     clearInterval(jam);
     Q=null
@@ -140,6 +156,7 @@ function kuisMorse(nama){
 function kerjakan(nama,soal,menit){
     if(!soal.length)return toast('Soal belum tersedia');
     Q={nama,soal,akhir:Date.now()+menit*60000};
+    kunciSalin(true);
     kv().innerHTML=`<div class="box" style="position:sticky;top:0;z-index:1"><b id="sisa"></b></div>
         <h2>${nama}</h2>
         ${soal.map((q,i)=>`<div class="box"><b>${i+1}.</b> ${q.t}${q.o
@@ -161,6 +178,7 @@ function kerjakan(nama,soal,menit){
 function selesaiKuis(){
     if(!Q)return;
     clearInterval(jam);
+    kunciSalin(false);
     const hasil=Q.soal.map((q,i)=>{
         const r=q.o&&$(`input[name="j${i}"]:checked`),
               isi=q.o?(r?q.o[r.value]:''):$('#j'+i).value.trim();
