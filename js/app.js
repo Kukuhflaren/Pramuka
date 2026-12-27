@@ -29,6 +29,7 @@ const rnd=a=>{
 // tombol kembali
 function show(id){
         stopMorse();
+        if(id!=='kuis')window.stopKuis?.();
         document.querySelectorAll('.screen').forEach(e=>
             e.classList.toggle('on',e.id===id));
             scrollTo(0,0)
@@ -97,19 +98,19 @@ function openSetup(k){
 // ===== Morse =====
 let ctx,nodes=[];
 
-function playMorse(){
+function playMorse(text=$('#mt').value,wpm=$('#wpm').value,w=$('#snd').value){
     
     stopMorse();
     
-    if($('#snd').value==='light')return playLight();
+    if(w==='light')return playLight();
     
     ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
         
-    const u=1.2/$('#wpm').value,f=+$('#fr').value,w=$('#snd').value;
+    const u=1.2/wpm,f=+$('#fr').value;
 
     let t=ctx.currentTime+.05;
     
-    for(const ch of toMorse($('#mt').value)){
+    for(const ch of toMorse(text)){
         if(ch==='.'||ch==='-'){
             const d=(ch==='.'?1:3)*u,o=ctx.createOscillator(),
                   g=ctx.createGain(),e=Math.min(.004,d/4);o.type=w;
@@ -128,6 +129,7 @@ function playMorse(){
     
     else t+=4*u
     }
+    return(t-ctx.currentTime)*1000
 }
 
 function stopMorse(){
@@ -184,35 +186,34 @@ async function findTorch(id){
     return null
 }
 
-async function playLight(){
-    const id=lightRun,
-          code=toMorse($('#mt').value);
+async function playLight(code=toMorse($('#mt').value),wpm=$('#lwpm').value,say=lstat){
+    const id=lightRun;
     
-    if(!/[.-]/.test(code))return lstat('Isi kalimat dulu.');
+    if(!/[.-]/.test(code))return say('Isi kalimat dulu.');
     if(!navigator.mediaDevices?.getUserMedia)
-        return lstat('Browser ini tidak bisa mengakses kamera. Buka di Chrome lewat alamat https.');
+        return say('Browser ini tidak bisa mengakses kamera. Buka di Chrome lewat alamat https.');
     
-    lstat('Menyiapkan senter…');
+    say('Menyiapkan senter…');
     
     let track;
     try{
         track=await findTorch(id)
     }
     catch(e){
-        if(id===lightRun)lstat(e.name==='NotAllowedError'
+        if(id===lightRun)say(e.name==='NotAllowedError'
             ?'Izin kamera ditolak. Izinkan kamera di pengaturan situs, lalu muat ulang.'
             :'Kamera gagal dibuka ('+e.name+'). Tutup aplikasi kamera/senter, lalu coba lagi.');
         return
     }
     if(!track){
-        if(id===lightRun)lstat('Senter tidak ditemukan di browser ini. Coba buka di Chrome.');
+        if(id===lightRun)say('Senter tidak ditemukan di browser ini. Coba buka di Chrome.');
         return
     }
     if(id!==lightRun)return track.stop();
     cam=track;
-    lstat('Mengirim sinyal cahaya…');
+    say('Mengirim sinyal cahaya…');
     
-    const u=1200/$('#lwpm').value,
+    const u=1200/wpm,
           torch=on=>track.applyConstraints({advanced:[{torch:on}]});
     
     try{
@@ -229,12 +230,13 @@ async function playLight(){
             if(id!==lightRun)return
         }
         stopLight();
-        lstat('Selesai.')
+        say('Selesai.');
+        return true
     }
     catch(e){
         if(id===lightRun){
             stopLight();
-            lstat('Senter terputus. Coba putar lagi.')
+            say('Senter terputus. Coba putar lagi.')
         }
     }
 }
