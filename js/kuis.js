@@ -78,21 +78,34 @@ function kuisBank(k,nama){
     }),+$('#kt').value)
 }
 
-function kuisSandi(nama){
+// Sandi berbentuk font berisi huruf asli: sebelum font termuat, jawabannya terlihat.
+const muatFont=f=>document.fonts.load('28px '+f);
+Object.values(FF).filter(Boolean).forEach(f=>muatFont(f).catch(()=>{}));
+
+async function kuisSandi(nama){
     kantong=[];
+    const tombol=$('#mulai'),run=kuisRun,menit=+$('#kt').value,fonts=new Set();
+    tombol.disabled=true;
     const soal=Array.from({length:nilai('kn',50)},()=>{
         const o={k:'',j:'',key:{}};
         isiAcak(o);
         o.k=kataAcak('id','mix',1);
         const e=esc(encOf(o)),font=FF[o.j];
+        if(font)fonts.add(font);
         return{
-            t:`<small>${esc(JN.find(j=>j[0]===o.j)[1])}</small><br>`
-              +(font?`<span style="font-family:${font};font-size:28px;white-space:pre-wrap;overflow-wrap:anywhere">${e}</span>`:e)
+            t:'<br>'
+              +(font?`<span style="font-family:${font};font-size:28px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:none;-webkit-user-select:none">${e}</span>`:e)
               +kt(o),
             a:o.k
         }
     });
-    kerjakan(nama,soal,+$('#kt').value)
+    // soal baru ditampilkan setelah semua font siap
+    try{await Promise.all([...fonts].map(muatFont))}
+    catch(e){
+        tombol.disabled=false;
+        return toast('Font sandi gagal dimuat. Periksa koneksi lalu tekan Mulai lagi.')
+    }
+    if(run===kuisRun&&tombol.isConnected)kerjakan(nama,soal,menit)
 }
 
 function kuisMorse(nama){
