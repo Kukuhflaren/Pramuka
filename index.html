@@ -14,18 +14,26 @@
     <body>
         <main>
             <div id="home" class="screen on">
-            
-                <h1>🏕️ Pembuat Soal Pramuka</h1>
-            
-                <p>Pilih kategori untuk membuat soal otomatis.</p>
-            
-                <div class="grid" id="cats"></div>
-        
+                <h1>🏕️ Pramuka</h1>
+                <p>Mau apa hari ini?</p>
+                <div class="grid">
+                    <button class="cat" onclick="show('buat')"><span>📝</span>Membuat Soal</button>
+                    <button class="cat" onclick="mulaiJawab()"><span>✍️</span>Menjawab Soal</button>
+                </div>
             </div>
+
+            <div id="buat" class="screen">
+                <button class="b g" onclick="show('home')">← Beranda</button>
+                <h1>🏕️ Pembuat Soal Pramuka</h1>
+                <p>Pilih kategori untuk membuat soal otomatis.</p>
+                <div class="grid" id="cats"></div>
+            </div>
+
+            <div id="kuis" class="screen"><div id="kv"></div></div>
 
             <div id="setup" class="screen">
             
-                <button class="b g" onclick="show('home')">← Beranda</button>
+                <button class="b g" onclick="show('buat')">← Beranda</button>
             
                 <h2 id="stitle"></h2>
 
@@ -107,7 +115,7 @@
 
                         <button class="b g" onclick="nav(-1)">‹ Prev</button>
                         <button class="b g" onclick="nav(1)">Next ›</button>
-                        <button class="b r" onclick="show('home')">Batalkan</button>
+                        <button class="b r" onclick="show('buat')">Batalkan</button>
                         <button class="b" onclick="finishSandi()">Selesai</button>
                 
                     </div>
@@ -177,7 +185,7 @@
             <div id="disp" class="screen">
                 <div class="noprint">
                 
-                    <button class="b g" onclick="show('home')">← Kembali</button>
+                    <button class="b g" onclick="show('buat')">← Kembali</button>
                     <button class="b" onclick="togKJ()">👁️ Lihat Jawaban</button>
                     <button class="b" onclick="save()">💾 Simpan</button>
                     <button class="b" onclick="dl(0)">📥 Download Soal</button>
@@ -213,7 +221,8 @@
         <script src="data/bank-peta.js"></script>
         <script src="data/bank-kata.js"></script>
         <script src="js/sandi.js"></script>
-        <script src="js/app.js?v=6"></script>
+        <script src="js/app.js?v=7"></script>
+        <script src="js/kuis.js?v=7"></script>
 
     </body>
 </html>
