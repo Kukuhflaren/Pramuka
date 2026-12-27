@@ -9,6 +9,18 @@
         <link rel="icon" href="data:,">
 
         <link rel="stylesheet" href="style.css">
+        <script>
+            // Mencatat file yang gagal dimuat atau error, supaya penyebabnya bisa ditampilkan
+            var galat=[];
+            addEventListener('error',function(e){
+                var f=(e.target&&e.target.src)||e.filename||'';
+                galat.push(f.split('/').pop()+': '+(e.message||'file tidak ditemukan'))
+            },true);
+            function bukaKuis(){
+                if(window.mulaiJawab)mulaiJawab();
+                else alert('Menjawab Soal belum bisa dibuka.\n'+(galat.join('\n')||'kuis.js belum termuat'))
+            }
+        </script>
     </head>
     
     <body>
@@ -18,7 +30,7 @@
                 <p>Mau apa hari ini?</p>
                 <div class="grid">
                     <button class="cat" onclick="show('buat')"><span>📝</span>Membuat Soal</button>
-                    <button class="cat" onclick="mulaiJawab()"><span>✍️</span>Menjawab Soal</button>
+                    <button class="cat" onclick="bukaKuis()"><span>✍️</span>Menjawab Soal</button>
                 </div>
             </div>
 
@@ -221,8 +233,8 @@
         <script src="data/bank-peta.js"></script>
         <script src="data/bank-kata.js"></script>
         <script src="js/sandi.js"></script>
-        <script src="js/app.js?v=7"></script>
-        <script src="js/kuis.js?v=7"></script>
+        <script src="js/app.js?v=8"></script>
+        <script src="js/kuis.js?v=9"></script>
 
     </body>
 </html>
